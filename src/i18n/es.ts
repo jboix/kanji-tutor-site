@@ -32,11 +32,11 @@ export const es: Messages = {
   },
   read: {
     eyebrow: 'Leer',
-    title: 'Primero una frase. Las lecturas, cuando las necesites.',
+    title: 'Cada kanji se aprende dentro de una frase.',
     first: 'Empiezas con una frase entera, no con una tarjeta.',
     keepScrolling: 'Sigue bajando.',
     second:
-      'En una sesión escribes la lectura de una palabra marcada. El resto de la frase es su contexto.',
+      'En una sesión escribes cómo se lee la palabra marcada. El resto de la frase le da contexto.',
     third:
       '**«Espero a mi amigo en la estación.»** Los repasos traen cada palabra de vuelta poco antes de que la olvides.',
   },

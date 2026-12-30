@@ -32,11 +32,11 @@ export const fr: Messages = {
   },
   read: {
     eyebrow: 'Lire',
-    title: 'D’abord une phrase. Les lectures quand il vous les faut.',
+    title: 'Chaque kanji s’apprend dans une phrase.',
     first: 'Vous partez d’une phrase entière, pas d’une carte mémoire.',
     keepScrolling: 'Continuez à défiler.',
     second:
-      'Dans une session, vous tapez la lecture d’un mot marqué. Le reste de la phrase lui sert de contexte.',
+      'Dans une session, vous tapez comment se lit le mot marqué. Le reste de la phrase lui donne son contexte.',
     third:
       '**« J’attends mon ami à la gare. »** Les révisions ramènent chaque mot peu avant que vous ne l’oubliiez.',
   },

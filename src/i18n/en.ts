@@ -33,11 +33,11 @@ export const en = {
   },
   read: {
     eyebrow: 'Read',
-    title: 'A sentence first. Readings when you need them.',
+    title: 'You learn each kanji inside a sentence.',
     first: 'You start with a whole sentence, not a flashcard.',
     keepScrolling: 'Keep scrolling.',
     second:
-      'In a session you type the reading of one marked word. The rest of the sentence is its context.',
+      'In a session you type how one marked word is read. The rest of the sentence gives it context.',
     third:
       '**“I wait for my friend at the station.”** Reviews bring each word back shortly before you would forget it.',
   },
