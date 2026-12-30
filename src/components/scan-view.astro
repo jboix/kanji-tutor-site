@@ -1,0 +1,199 @@
+---
+/**
+ * A camera looking at a handout from class, with a line of light reading down the page. It
+ * lies over the screenshot of the lesson the handout became, and fades away to show it, in a
+ * loop. It is a drawing, shown only to a visitor the page may animate for; everyone else sees
+ * the lesson.
+ *
+ * The handout's lines are those of the app's mock tutor, the same handout the screenshot shows
+ * as a lesson. They are drawn by the style from `data-text`, as decoration: the lesson's
+ * screenshot carries the description.
+ */
+
+/** The kanji list at the top of the handout: a kanji, then its readings. */
+const kanji = [
+  ['雨', 'あめ　ウ'],
+  ['晴', 'は（れる）　セイ'],
+  ['雪', 'ゆき　セツ'],
+  ['曇', 'くも（る）　ドン'],
+  ['風', 'かぜ　フウ'],
+] as const;
+
+/** The sentences under the list. The last one is an exercise, with a blank to fill in. */
+const lines = ['明日の天気予報は晴れです。', '雨が降りそうです。', '空が暗いですね。雨が降り＿＿です。'];
+---
+
+<div class="camera motion-only" aria-hidden="true" lang="ja">
+  <div class="page">
+    {
+      kanji.map(([char, readings]) => (
+        <p class="entry">
+          <span class="char" data-text={char} />
+          <span class="readings" data-text={readings} />
+        </p>
+      ))
+    }
+    <span class="rule" />
+    {lines.map((line) => <p class="line" data-text={line} />)}
+  </div>
+  <span class="corner top-left"></span>
+  <span class="corner top-right"></span>
+  <span class="corner bottom-left"></span>
+  <span class="corner bottom-right"></span>
+  <span class="beam"></span>
+  <span class="shutter"></span>
+</div>
+
+<style>
+  /* Sizes follow the phone's width, like the phone's own parts. */
+  .camera {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 30% 20%, #4a443d, #2a2622);
+    overflow: hidden;
+  }
+
+  /* The paper, a little askew on the desk. Paper is white in either theme. */
+  .page {
+    position: absolute;
+    inset: 9% 10% auto 11%;
+    display: flex;
+    flex-direction: column;
+    gap: 2.2cqw;
+    padding: 7cqw 6cqw 9cqw;
+    border-radius: 0.6cqw;
+    background: #fbfaf5;
+    color: #1b1d20;
+    box-shadow: 0 3cqw 8cqw rgb(0 0 0 / 0.45);
+    rotate: -2.5deg;
+  }
+
+  .entry {
+    display: flex;
+    align-items: baseline;
+    gap: 4cqw;
+  }
+
+  .char::before,
+  .readings::before,
+  .line::before {
+    content: attr(data-text);
+  }
+
+  .char {
+    font-size: 8cqw;
+    line-height: 1.15;
+    font-weight: 600;
+  }
+
+  .readings {
+    font-size: 4cqw;
+  }
+
+  .rule {
+    height: 1px;
+    margin-block: 2cqw;
+    background: #b9b6ad;
+  }
+
+  .line {
+    font-size: 4cqw;
+    line-height: 1.5;
+  }
+
+  /* The viewfinder's corners, around the page. */
+  .corner {
+    position: absolute;
+    width: 7cqw;
+    height: 7cqw;
+    border: 0 solid #fff;
+  }
+
+  .top-left {
+    top: 5%;
+    left: 5%;
+    border-width: 0.7cqw 0 0 0.7cqw;
+  }
+
+  .top-right {
+    top: 5%;
+    right: 5%;
+    border-width: 0.7cqw 0.7cqw 0 0;
+  }
+
+  .bottom-left {
+    bottom: 19%;
+    left: 5%;
+    border-width: 0 0 0.7cqw 0.7cqw;
+  }
+
+  .bottom-right {
+    bottom: 19%;
+    right: 5%;
+    border-width: 0 0.7cqw 0.7cqw 0;
+  }
+
+  /* The line of light that reads down the page. */
+  .beam {
+    position: absolute;
+    inset: 6% 5% auto;
+    height: 12%;
+    border-bottom: 0.6cqw solid #8fc0ff;
+    background: linear-gradient(to bottom, transparent, rgb(143 192 255 / 0.3));
+  }
+
+  .shutter {
+    position: absolute;
+    left: 50%;
+    bottom: 4%;
+    width: 16cqw;
+    height: 16cqw;
+    border: 1cqw solid #fff;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff 58%, transparent 61%);
+    translate: -50% 0;
+  }
+
+  /*
+   * Motion, for a visitor the page may animate for. The loop starts when the card comes into
+   * view: the camera reads the page, fades to the lesson, and comes back.
+   */
+  :global(html.motion [data-seen]) .camera {
+    animation: develop 10s ease-in-out infinite;
+  }
+
+  :global(html.motion [data-seen]) .beam {
+    animation: scan 10s ease-in-out infinite;
+  }
+
+  @keyframes develop {
+    0%,
+    36% {
+      opacity: 1;
+    }
+
+    43%,
+    93% {
+      opacity: 0;
+    }
+
+    100% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes scan {
+    0% {
+      top: 6%;
+    }
+
+    17% {
+      top: 66%;
+    }
+
+    34%,
+    100% {
+      top: 6%;
+    }
+  }
+</style>

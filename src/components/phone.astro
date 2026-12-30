@@ -1,0 +1,152 @@
+---
+/**
+ * A phone seen from the front, with what the slot holds on its screen. Its proportions are an
+ * iPhone's: the status bar with the time and the camera pill, the app between the safe areas,
+ * and the home bar. Every size follows the phone's width, which is `--phone-width`.
+ *
+ * The screenshots are 390 by 763, the part of a 390 by 844 screen an installed app draws in.
+ */
+---
+
+<div class="phone">
+  <div class="body">
+    <span class="key volume-up" aria-hidden="true"></span>
+    <span class="key volume-down" aria-hidden="true"></span>
+    <span class="key silent" aria-hidden="true"></span>
+    <span class="key power" aria-hidden="true"></span>
+    <div class="screen">
+      <div class="status" aria-hidden="true">
+        <span class="time">9:41</span>
+        <span class="pill"></span>
+        <svg class="signs" aria-hidden="true" viewBox="0 0 66 14">
+          <rect x="0" y="8" width="3" height="5" rx="1"></rect>
+          <rect x="5" y="6" width="3" height="7" rx="1"></rect>
+          <rect x="10" y="3.5" width="3" height="9.5" rx="1"></rect>
+          <rect x="15" y="1" width="3" height="12" rx="1"></rect>
+          <path d="M23 5.2a10 10 0 0 1 14 0l-1.7 1.8a7.5 7.5 0 0 0-10.6 0zM26.2 8.5a5.5 5.5 0 0 1 7.6 0L30 12.5z"
+          ></path>
+          <rect class="shell" x="42.5" y="1.5" width="20" height="11" rx="3.2"></rect>
+          <rect x="44.5" y="3.5" width="16" height="7" rx="1.6"></rect>
+          <rect x="64" y="5" width="1.6" height="4" rx="0.8"></rect>
+        </svg>
+      </div>
+      <div class="app"><slot /></div>
+      <div class="home" aria-hidden="true"><span></span></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .phone {
+    flex: 0 0 auto;
+    width: var(--phone-width, 233px);
+    container-type: inline-size;
+  }
+
+  .body {
+    position: relative;
+    padding: 3cqw;
+    border-radius: 14.5cqw;
+    background: #0b0b0c;
+    box-shadow:
+      0 0 0 0.7cqw #6e6e73,
+      0 10cqw 18cqw -10cqw rgb(0 0 0 / 0.5);
+  }
+
+  .key {
+    position: absolute;
+    width: 1cqw;
+    background: #6e6e73;
+  }
+
+  .silent,
+  .volume-up,
+  .volume-down {
+    left: -1.6cqw;
+    border-radius: 1cqw 0 0 1cqw;
+  }
+
+  .silent {
+    top: 36cqw;
+    height: 7cqw;
+  }
+
+  .volume-up {
+    top: 50cqw;
+    height: 14cqw;
+  }
+
+  .volume-down {
+    top: 68cqw;
+    height: 14cqw;
+  }
+
+  .power {
+    right: -1.6cqw;
+    top: 58cqw;
+    height: 23cqw;
+    border-radius: 0 1cqw 1cqw 0;
+  }
+
+  .screen {
+    border-radius: 11.5cqw;
+    overflow: hidden;
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  /* 47 of the screen's 390 points: the status bar. */
+  .status {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 11.3cqw;
+    padding: 1.6cqw 7cqw 0 9.5cqw;
+    font-weight: 600;
+    font-size: 3.9cqw;
+    line-height: 1;
+  }
+
+  .pill {
+    position: absolute;
+    left: 50%;
+    top: 2.6cqw;
+    width: 29cqw;
+    height: 8cqw;
+    border-radius: 4cqw;
+    background: #0b0b0c;
+    translate: -50% 0;
+  }
+
+  .signs {
+    width: 15.5cqw;
+    fill: currentColor;
+  }
+
+  .shell {
+    fill: none;
+    stroke: currentColor;
+    stroke-opacity: 0.4;
+  }
+
+  .app {
+    position: relative;
+    aspect-ratio: 390 / 763;
+    overflow: hidden;
+  }
+
+  /* 34 of the screen's 390 points: the home bar. */
+  .home {
+    display: grid;
+    place-items: center;
+    height: 8.2cqw;
+  }
+
+  .home span {
+    width: 33cqw;
+    height: 1.2cqw;
+    border-radius: 1cqw;
+    background: currentColor;
+  }
+</style>

@@ -1,0 +1,326 @@
+---
+/**
+ * The top of the page: a kanji written stroke by stroke over a drifting wall of kanji, the
+ * headline, and the two ways on: open the app, or see how to install it.
+ */
+import type { Messages } from '../i18n/en.ts';
+import { type Locale, localeNames, localePath, locales } from '../i18n/locales.ts';
+import { heroKanji, heroStrokes, kanjiWall } from '../lib/kanji.ts';
+import { fill } from '../lib/rich.ts';
+import { appUrl } from '../lib/site.ts';
+import { link } from '../lib/url.ts';
+
+/** Props of the hero. */
+interface Props {
+  /** The page's text. */
+  text: Messages;
+  /** The page's language. */
+  locale: Locale;
+}
+
+const { text, locale } = Astro.props;
+const hero = text.hero;
+
+/** What the script cycles through: each kanji with its meaning in this language. */
+const cycle = heroKanji.map((kanji, index) => ({ ...kanji, meaning: hero.meanings[index] ?? '' }));
+const first = cycle[0];
+const others = locales.filter((code) => code !== locale);
+---
+
+<section class="hero" data-hero data-cycle={JSON.stringify(cycle)} data-label={hero.drawn}>
+  <div class="wall" aria-hidden="true" lang="ja">
+    {
+      kanjiWall.map((row, index) => (
+        <div class="row" data-text={row.repeat(4)} style={`animation-duration: ${150 + index * 22}s`} />
+      ))
+    }
+  </div>
+  <div class="veil" aria-hidden="true"></div>
+  <button
+    type="button"
+    class="pause needs-js"
+    data-motion-toggle
+    aria-pressed="false"
+    aria-label={hero.pause}
+    title={hero.pause}
+  >
+    <svg class="when-running" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24">
+      <rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"></rect>
+      <rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"></rect>
+    </svg>
+    <svg class="when-paused" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24">
+      <path d="M8 5l11 7-11 7z" fill="currentColor"></path>
+    </svg>
+  </button>
+  <div class="container inner">
+    <div class="figure" data-figure style={`--n: ${first?.strokes.length ?? heroStrokes}`}>
+      <svg class="orbit" aria-hidden="true" viewBox="0 0 248 248">
+        <circle
+          cx="124"
+          cy="124"
+          r="120"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.2"
+          stroke-dasharray="2 11"
+          stroke-linecap="round"></circle>
+      </svg>
+      <svg
+        class="glyph"
+        viewBox="0 0 109 109"
+        role="img"
+        aria-label={fill(hero.drawn, { char: first?.char ?? '' })}
+        data-glyph
+      >
+        {
+          Array.from({ length: heroStrokes }, (_, index) => (
+            <path class="stroke" style={`--i: ${index}`} d={first?.strokes[index] ?? 'M0,0'} />
+          ))
+        }
+      </svg>
+      <p class="chip reading" lang="ja" data-reading>{first?.reading}</p>
+      <p class="chip meaning" data-meaning>{first?.meaning}</p>
+    </div>
+    <h1 class="display">{hero.title}</h1>
+    <p class="lead">{hero.lead}</p>
+    <div class="cta">
+      <a class="button button-primary" href={appUrl}>{hero.open}</a>
+      <a class="button button-tonal" href="#install">{hero.install}</a>
+    </div>
+    <p class="also">
+      {hero.also}
+      {
+        others.map((code) => (
+          <a href={link(localePath(code))} lang={code} hreflang={code}>
+            {localeNames[code]}
+          </a>
+        ))
+      }
+    </p>
+    <a class="scroll" href="#read">
+      {hero.scroll}
+      <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24">
+        <path
+          d="M12 4v15M5.5 12.5L12 19l6.5-6.5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"></path>
+      </svg>
+    </a>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: clip;
+  }
+
+  .wall {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-size: 46px;
+    line-height: 1.15;
+    color: var(--dot);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  /* The wall is decoration, so its kanji are drawn by the style and are not text of the page. */
+  .row {
+    width: max-content;
+  }
+
+  .row::before {
+    content: attr(data-text);
+  }
+
+  .veil {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 85% 60% at 50% 46%, var(--paper) 42%, transparent 100%);
+    pointer-events: none;
+  }
+
+  .pause {
+    position: absolute;
+    right: 12px;
+    top: 8px;
+    z-index: 1;
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--raised);
+    color: var(--ink);
+  }
+
+  .pause[aria-pressed="false"] .when-paused,
+  .pause[aria-pressed="true"] .when-running {
+    display: none;
+  }
+
+  .inner {
+    position: relative;
+    max-width: 760px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding-block: 24px 28px;
+    text-align: center;
+  }
+
+  .figure {
+    position: relative;
+    width: 248px;
+    height: 248px;
+  }
+
+  .orbit {
+    position: absolute;
+    inset: 0;
+    width: 248px;
+    height: 248px;
+    color: var(--border);
+  }
+
+  .glyph {
+    position: absolute;
+    left: 39px;
+    top: 39px;
+    width: 170px;
+    height: 170px;
+  }
+
+  .stroke {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 5.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 200;
+  }
+
+  .chip {
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
+    white-space: nowrap;
+    border-radius: 999px;
+  }
+
+  .reading {
+    top: -4px;
+    padding: 2px 14px;
+    background: var(--tonal);
+    color: var(--on-tonal);
+    font-size: 1.25rem;
+  }
+
+  .meaning {
+    bottom: -2px;
+    padding: 3px 14px;
+    background: var(--raised);
+    box-shadow: var(--card-shadow);
+    font-weight: 600;
+    font-size: 0.9375rem;
+  }
+
+  .lead {
+    max-width: 34rem;
+  }
+
+  .cta {
+    align-self: stretch;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .cta .button {
+    flex: 1 1 150px;
+    max-width: 240px;
+  }
+
+  .also {
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .also a {
+    display: inline-block;
+    padding: 12px 6px;
+    font-weight: 600;
+  }
+
+  .scroll {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    padding: 6px 16px 0;
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
+  /* Motion, for a visitor the page may animate for. */
+  :global(html.motion) .row {
+    animation: slide 150s linear infinite;
+  }
+
+  :global(html.motion) .row:nth-child(even) {
+    animation-direction: reverse;
+  }
+
+  :global(html.motion) .orbit {
+    animation: spin 70s linear infinite;
+  }
+
+  :global(html.motion) .stroke {
+    animation: draw 0.6s ease both;
+    animation-delay: calc(0.3s + var(--i) * 0.5s);
+  }
+
+  :global(html.motion) .chip {
+    animation: pop 0.45s ease both;
+    animation-delay: calc(0.5s + var(--n) * 0.5s);
+  }
+
+  :global(html.motion) .scroll svg {
+    animation: bob 1.4s ease-in-out infinite;
+  }
+
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 200;
+    }
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  @keyframes bob {
+    50% {
+      transform: translateY(7px);
+    }
+  }
+</style>

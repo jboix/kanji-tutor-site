@@ -1,0 +1,252 @@
+---
+/**
+ * A look inside the app, on a phone. While the phone is pinned, each scroll step slides one
+ * part of the app onto its screen and holds it. The buttons under the phone go to a part by
+ * hand, so nothing depends on the scroll.
+ */
+import handwriteDark from '../assets/screens/handwrite-dark.png';
+import handwriteLight from '../assets/screens/handwrite-light.png';
+import homeDark from '../assets/screens/home-dark.png';
+import homeLight from '../assets/screens/home-light.png';
+import kanjiDark from '../assets/screens/kanji-dark.png';
+import kanjiLight from '../assets/screens/kanji-light.png';
+import lessonsDark from '../assets/screens/lessons-dark.png';
+import lessonsLight from '../assets/screens/lessons-light.png';
+import readDark from '../assets/screens/read-dark.png';
+import readLight from '../assets/screens/read-light.png';
+import tutorDark from '../assets/screens/tutor-dark.png';
+import tutorLight from '../assets/screens/tutor-light.png';
+import type { Messages } from '../i18n/en.ts';
+import { fill } from '../lib/rich.ts';
+import Phone from './phone.astro';
+import Shot from './shot.astro';
+
+/** Props of the section. */
+interface Props {
+  /** The page's text. */
+  text: Messages;
+  /** Whether to say that the screenshots are in English: on a page in another language. */
+  noteEnglish: boolean;
+}
+
+const { text, noteEnglish } = Astro.props;
+const screens = text.screens;
+
+/** The screenshots, in the order of the parts in the messages. */
+const shots = [
+  { light: homeLight, dark: homeDark },
+  { light: lessonsLight, dark: lessonsDark },
+  { light: readLight, dark: readDark },
+  { light: kanjiLight, dark: kanjiDark },
+  { light: handwriteLight, dark: handwriteDark },
+  { light: tutorLight, dark: tutorDark },
+];
+---
+
+<section id="screens">
+  <div class="container intro">
+    <p class="eyebrow">{screens.eyebrow}</p>
+    <h2 class="title">{screens.title}</h2>
+    {noteEnglish && <p class="note">{screens.english}</p>}
+  </div>
+  <div
+    class="track"
+    data-scene
+    data-steps={shots.length}
+    data-step="0"
+    style={`--extra: ${shots.length * 460}px; --count: ${shots.length}`}
+  >
+    <div class="stage">
+      <Phone>
+        <div class="strip">
+          {
+            shots.map((shot, index) => (
+              <div class="frame">
+                <Shot
+                  light={shot.light}
+                  dark={shot.dark}
+                  alt={screens.items[index]?.alt ?? ''}
+                  sizes="250px"
+                />
+              </div>
+            ))
+          }
+        </div>
+      </Phone>
+      <fieldset class="dots needs-js">
+        <legend class="visually-hidden">{screens.choose}</legend>
+        {
+          screens.items.map((item, index) => (
+            <button
+              type="button"
+              data-dot={index}
+              aria-pressed={index === 0 ? 'true' : 'false'}
+              aria-label={fill(screens.show, { name: item.name })}
+            >
+              <span />
+            </button>
+          ))
+        }
+      </fieldset>
+      <div class="captions">
+        {
+          screens.items.map((item, index) => (
+            <div class="caption" data-caption={index} data-on={index === 0 ? '' : undefined}>
+              <h3>
+                <span class="tab">{item.name}</span>
+                {item.title}
+              </h3>
+              <p>{item.text}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .intro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding-top: 56px;
+    text-align: center;
+  }
+
+  .stage {
+    --phone-width: 240px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 28px 20px 40px;
+  }
+
+  /*
+   * While pinned, the phone is as wide as the stage's height allows: under the header, over
+   * its buttons and the caption. A phone is 2.094 times as tall as it is wide.
+   */
+  :global(html.motion) .stage {
+    --phone-width: clamp(140px, calc((clamp(520px, 100svh, 900px) - 262px) * 0.477), 260px);
+    padding: 74px 20px 16px;
+  }
+
+  /* The parts of the app side by side; the script slides to the one of the current step. */
+  .strip {
+    display: flex;
+    width: calc(var(--count) * 100%);
+    height: 100%;
+    transform: translateX(calc(var(--step, 0) * -100% / var(--count)));
+  }
+
+  .frame {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 100%;
+  }
+
+  /* Without the script nothing steps the strip, so the screen scrolls sideways through it. */
+  :global(html:not(.js)) .strip {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  :global(html:not(.js)) .frame {
+    flex: 0 0 100%;
+  }
+
+  .dots {
+    display: flex;
+    min-width: 0;
+    margin: -8px 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .dots button {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 22px;
+    background: transparent;
+  }
+
+  .dots span {
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--border);
+  }
+
+  .dots [aria-pressed="true"] span {
+    width: 24px;
+    background: var(--accent);
+  }
+
+  .captions {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    max-width: 460px;
+    text-align: center;
+  }
+
+  .caption h3 {
+    font-size: 1.25rem;
+    line-height: 1.25;
+    font-weight: 700;
+  }
+
+  .tab {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .caption p {
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+
+  /* With the script, one caption shows: the one of the part on the phone. */
+  :global(html.js) .captions {
+    display: block;
+    position: relative;
+    min-height: 124px;
+  }
+
+  :global(html.js) .caption {
+    position: absolute;
+    inset: 0 0 auto;
+    opacity: 0;
+  }
+
+  :global(html.js) .caption[data-on] {
+    opacity: 1;
+  }
+
+  /* Motion, for a visitor the page may animate for. */
+  :global(html.motion) .strip {
+    transition: transform 0.65s cubic-bezier(0.3, 0.8, 0.2, 1);
+  }
+
+  :global(html.motion) .dots span {
+    transition:
+      width 0.3s ease,
+      background 0.3s ease;
+  }
+
+  :global(html.motion) .caption {
+    transition: opacity 0.35s ease;
+  }
+</style>

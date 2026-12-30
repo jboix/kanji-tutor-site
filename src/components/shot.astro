@@ -1,0 +1,41 @@
+---
+/**
+ * A screenshot of the app, in the page's theme. Both the light and the dark picture are in the
+ * page, and the style shows the one of the current theme.
+ */
+import { Image } from 'astro:assets';
+
+/** Props of a screenshot. */
+interface Props {
+  /** The screenshot in the light theme. */
+  light: ImageMetadata;
+  /** The same screen in the dark theme. */
+  dark: ImageMetadata;
+  /** What the screenshot shows. */
+  alt: string;
+  /** The width it is shown at, as a `sizes` value. */
+  sizes: string;
+}
+
+const { light, dark, alt, sizes } = Astro.props;
+
+/** The widths to offer: one, two and three device pixels per pixel of a phone on the page. */
+const widths = [240, 480, 720];
+---
+
+<Image class="shot light" src={light} alt={alt} widths={widths} sizes={sizes} loading="lazy" />
+<Image class="shot dark" src={dark} alt={alt} widths={widths} sizes={sizes} loading="lazy" />
+
+<style is:global>
+  .shot {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  :root[data-theme="dark"] .shot.light,
+  :root[data-theme="light"] .shot.dark {
+    display: none;
+  }
+</style>

@@ -1,0 +1,72 @@
+---
+/**
+ * Two lines of very large type that slide past each other: what the app does not ask of you.
+ * The facts are a list, which is read once and found by a search. The sliding lines repeat them
+ * for the eye only, drawn by the style: outlined type is decoration no checker can measure.
+ */
+import type { Messages } from '../i18n/en.ts';
+
+/** Props of the ticker. */
+interface Props {
+  /** The page's text. */
+  text: Messages;
+}
+
+const { text } = Astro.props;
+const items = text.ticker.items;
+const line = `${items.join(' · ')} · `;
+const shifted = `${[...items.slice(2), ...items.slice(0, 2)].join(' · ')} · `;
+---
+
+<section class="ticker" aria-label={text.ticker.label}>
+  <ul class="visually-hidden">
+    {items.map((item) => <li>{item}</li>)}
+  </ul>
+  <div class="line outline" aria-hidden="true" data-text={line.repeat(2)}></div>
+  <div class="line back" aria-hidden="true" data-text={shifted.repeat(2)}></div>
+</section>
+
+<style>
+  .ticker {
+    padding: 40px 0 48px;
+    overflow: clip;
+    white-space: nowrap;
+    font-weight: 800;
+    font-size: clamp(3.25rem, 14vw, 6.5rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .line {
+    width: max-content;
+  }
+
+  .line::before {
+    content: attr(data-text);
+  }
+
+  .back {
+    color: var(--dot);
+  }
+
+  .outline {
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--ink);
+  }
+
+  @supports not (-webkit-text-stroke: 1px black) {
+    .outline {
+      color: var(--ink);
+    }
+  }
+
+  /* Motion, for a visitor the page may animate for. */
+  :global(html.motion) .line {
+    animation: slide 38s linear infinite;
+  }
+
+  :global(html.motion) .back {
+    animation-duration: 46s;
+    animation-direction: reverse;
+  }
+</style>

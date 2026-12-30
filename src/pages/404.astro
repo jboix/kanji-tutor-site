@@ -1,0 +1,47 @@
+---
+/** The page a missing address answers with. One file serves every language, so it is in all. */
+import { localeNames, localePath, locales } from '../i18n/locales.ts';
+import { messages } from '../i18n/messages.ts';
+import Base from '../layouts/base.astro';
+import { siteName } from '../lib/site.ts';
+import { link } from '../lib/url.ts';
+
+const text = messages.en.notFound;
+---
+
+<Base
+  locale="en"
+  title={`${text.title} · ${siteName}`}
+  description={text.lead}
+  servedAt="404.html"
+>
+  <div class="container missing">
+    <p class="eyebrow">404</p>
+    <h1 class="title">{text.title}</h1>
+    {
+      locales.map((code) => (
+        <p lang={code}>
+          <span class="lead">{messages[code].notFound.lead}</span>{' '}
+          <a class="text-link" href={link(localePath(code))} hreflang={code}>
+            {messages[code].notFound.home} ({localeNames[code]})
+          </a>
+        </p>
+      ))
+    }
+  </div>
+</Base>
+
+<style>
+  .missing {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-block: 72px;
+  }
+</style>
+
+<script>
+  import { startColorScheme } from '../scripts/color-scheme.ts';
+
+  startColorScheme();
+</script>

@@ -1,0 +1,44 @@
+---
+/** The whole page in one language: the sections in order, inside the shell. */
+import { defaultLocale, type Locale } from '../i18n/locales.ts';
+import { messages } from '../i18n/messages.ts';
+import Base from '../layouts/base.astro';
+import Accessibility from './accessibility.astro';
+import Closing from './closing.astro';
+import Demo from './demo.astro';
+import Hero from './hero.astro';
+import Install from './install.astro';
+import KanjiScene from './kanji-scene.astro';
+import OpenSource from './open-source.astro';
+import ReadScene from './read-scene.astro';
+import Screens from './screens.astro';
+import Ticker from './ticker.astro';
+import Tutor from './tutor.astro';
+
+/** Props of the page. */
+interface Props {
+  /** The page's language. */
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const text = messages[locale];
+---
+
+<Base locale={locale} title={text.meta.title} description={text.meta.description}>
+  <Hero text={text} locale={locale} />
+  <ReadScene text={text} />
+  <Demo text={text} />
+  <KanjiScene text={text} />
+  <Screens text={text} noteEnglish={locale !== defaultLocale} />
+  <Tutor text={text} />
+  <Accessibility text={text} />
+  <Ticker text={text} />
+  <Install text={text} />
+  <OpenSource text={text} />
+  <Closing text={text} />
+</Base>
+
+<script>
+  import '../scripts/page.ts';
+</script>

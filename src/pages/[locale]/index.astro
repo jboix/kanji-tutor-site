@@ -1,0 +1,16 @@
+---
+/** The page in French and in Spanish, each under its language's path. */
+import type { GetStaticPaths } from 'astro';
+import Landing from '../../components/landing.astro';
+import { defaultLocale, isLocale, locales } from '../../i18n/locales.ts';
+
+export const getStaticPaths = (() =>
+  locales
+    .filter((locale) => locale !== defaultLocale)
+    .map((locale) => ({ params: { locale } }))) satisfies GetStaticPaths;
+
+const { locale } = Astro.params;
+if (!isLocale(locale)) throw new Error(`No such language: ${locale}`);
+---
+
+<Landing locale={locale} />

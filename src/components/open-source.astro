@@ -1,0 +1,115 @@
+---
+/** The app is open source: a slow ring of kanji around the fact, its licence and its sources. */
+import type { Messages } from '../i18n/en.ts';
+import { kanjiRing } from '../lib/kanji.ts';
+import { links } from '../lib/site.ts';
+
+/** Props of the section. */
+interface Props {
+  /** The page's text. */
+  text: Messages;
+}
+
+const { text } = Astro.props;
+const source = text.openSource;
+const ring = [...kanjiRing];
+---
+
+<section id="open-source" class="container source">
+  <div class="circle">
+    <div class="ring" aria-hidden="true" lang="ja">
+      {ring.map((char, index) => <span style={`--deg: ${(index * 360) / ring.length}deg`}>{char}</span>)}
+    </div>
+    <div class="middle">
+      <h2>{source.title}</h2>
+      <p>{source.lead}</p>
+      <a class="button button-quiet" href={links.repository} rel="noopener">{source.github}</a>
+    </div>
+  </div>
+  <div class="credits">
+    <p>{source.credits}</p>
+    <a class="text-link" href={links.licences} rel="noopener">{source.licences}</a>
+  </div>
+</section>
+
+<style>
+  .source {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding-block: 56px 40px;
+    text-align: center;
+    overflow: clip;
+  }
+
+  .circle {
+    position: relative;
+    width: 320px;
+    height: 320px;
+    display: grid;
+    place-items: center;
+  }
+
+  .ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0;
+    height: 0;
+  }
+
+  .ring span {
+    position: absolute;
+    left: -15px;
+    top: -15px;
+    width: 30px;
+    height: 30px;
+    line-height: 30px;
+    text-align: center;
+    font-size: 1.5rem;
+    color: var(--muted);
+    transform: rotate(var(--deg)) translateY(-142px);
+  }
+
+  .middle {
+    position: relative;
+    max-width: 220px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .middle h2 {
+    font-size: 1.875rem;
+    line-height: 1.05;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .middle p {
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+
+  .credits {
+    max-width: 460px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .credits a {
+    font-weight: 600;
+  }
+
+  /* Motion, for a visitor the page may animate for. */
+  :global(html.motion) .ring {
+    animation: spin 60s linear infinite;
+  }
+</style>

@@ -1,0 +1,71 @@
+---
+/** The footer: the app, the sources, and the page in each language. */
+import { type Locale, localeNames, localePath, locales } from '../i18n/locales.ts';
+import { messages } from '../i18n/messages.ts';
+import { appUrl, links, siteName } from '../lib/site.ts';
+import { link } from '../lib/url.ts';
+
+/** Props of the footer. */
+interface Props {
+  /** The page's language. */
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const text = messages[locale].footer;
+---
+
+<footer class="site-footer">
+  <div class="container columns">
+    <p class="name">{siteName}</p>
+    <nav aria-label={text.links}>
+      <a class="text-link" href={appUrl}>{text.open}</a>
+      <a class="text-link" href={links.accessibility} rel="noopener">{text.accessibility}</a>
+      <a class="text-link" href={links.repository} rel="noopener">{text.github}</a>
+      <a class="text-link" href={links.licences} rel="noopener">{text.licences}</a>
+      <a class="text-link" href={links.site} rel="noopener">{text.site}</a>
+    </nav>
+    <nav aria-label={text.language}>
+      {
+        locales.map((code) =>
+          code === locale ? (
+            <span class="text-link current" aria-current="page" lang={code}>
+              {localeNames[code]}
+            </span>
+          ) : (
+            <a class="text-link" href={link(localePath(code))} lang={code} hreflang={code}>
+              {localeNames[code]}
+            </a>
+          ),
+        )
+      }
+    </nav>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--rule);
+  }
+
+  .columns {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 32px;
+    padding-block: 20px 36px;
+  }
+
+  .name,
+  .current {
+    font-weight: 700;
+  }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 20px;
+    font-size: 0.9375rem;
+  }
+</style>

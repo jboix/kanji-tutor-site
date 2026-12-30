@@ -1,0 +1,251 @@
+---
+/**
+ * One kanji up close: 水 is written in stroke order on a practice square as the section scrolls
+ * into view, with its readings and two words that use it. The script writes how far the section
+ * has come into view on it as --v, from 0 to 1.
+ */
+import type { Messages } from '../i18n/en.ts';
+import { heroKanji, waterStrokeLengths } from '../lib/kanji.ts';
+
+/** Props of the scene. */
+interface Props {
+  /** The page's text. */
+  text: Messages;
+}
+
+const { text } = Astro.props;
+const kanji = text.kanji;
+const strokes = heroKanji[0]?.strokes ?? [];
+---
+
+<section id="kanji" class="kanji">
+  <div class="container split">
+    <div class="stack">
+      <p class="eyebrow">{kanji.eyebrow}</p>
+      <h2 class="title">{kanji.title}</h2>
+      <p class="lead">{kanji.lead}</p>
+    </div>
+    <div class="board" data-scene>
+      <p class="readings fade early" lang="ja"><span>みず</span><span>スイ</span></p>
+      <div class="desk">
+        <span class="side" aria-hidden="true"></span>
+        <div class="square">
+          <svg viewBox="0 0 109 109" role="img" aria-label={kanji.drawn}>
+            {strokes.map((stroke) => <path class="ghost" d={stroke} />)}
+            {
+              strokes.map((stroke, index) => (
+                <path
+                  class="ink"
+                  d={stroke}
+                  style={`--a: ${(0.4 + index * 0.115).toFixed(3)}; --len: ${waterStrokeLengths[index]}px`}
+                />
+              ))
+            }
+          </svg>
+        </div>
+        <span class="side order" lang="ja" aria-hidden="true">書き順</span>
+      </div>
+      <div class="steps" role="img" aria-label={kanji.order}>
+        {
+          strokes.map((_, step) => (
+            <span class="step" style={`--a: ${(0.5 + step * 0.115).toFixed(3)}`}>
+              <svg viewBox="0 0 109 109" aria-hidden="true">
+                {strokes.slice(0, step + 1).map((stroke, index) => (
+                  <path class:list={{ latest: index === step }} d={stroke} />
+                ))}
+              </svg>
+              <span>{step + 1}</span>
+            </span>
+          ))
+        }
+      </div>
+      <div class="words">
+        <p class="word fade late">
+          <span lang="ja"
+            ><ruby>水<rt>すい</rt></ruby><ruby>曜<rt>よう</rt></ruby><ruby>日<rt>び</rt></ruby></span
+          >
+          {kanji.wednesday}
+        </p>
+        <p class="word fade late">
+          <span lang="ja"><ruby>水<rt>すい</rt></ruby><ruby>道<rt>どう</rt></ruby></span>
+          {kanji.waterSupply}
+        </p>
+      </div>
+      <p class="caption">{kanji.caption}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .kanji {
+    padding-block: 64px;
+    overflow: clip;
+  }
+
+  .split {
+    align-items: center;
+  }
+
+  .board {
+    flex: 1 1 320px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .readings {
+    display: flex;
+    gap: 10px;
+    font-size: 1.375rem;
+  }
+
+  .readings span {
+    padding: 4px 18px;
+    border-radius: 999px;
+    background: var(--tonal);
+    color: var(--on-tonal);
+  }
+
+  .desk {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .side {
+    width: 22px;
+  }
+
+  .order {
+    writing-mode: vertical-rl;
+    font-size: 1rem;
+    line-height: 22px;
+    letter-spacing: 0.3em;
+    color: var(--muted);
+  }
+
+  /* A practice square: the ruled box a learner writes a kanji in, with its centre lines. */
+  .square {
+    position: relative;
+    width: 236px;
+    height: 236px;
+    padding: 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background:
+      linear-gradient(var(--rule), var(--rule)) center / 1px 100% no-repeat,
+      linear-gradient(var(--rule), var(--rule)) center / 100% 1px no-repeat,
+      var(--raised);
+  }
+
+  .square svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .square path {
+    fill: none;
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .ghost {
+    stroke: var(--dot);
+  }
+
+  /* Each stroke is drawn over an eighth of the way in, starting at its own --a. */
+  .ink {
+    stroke: var(--ink);
+    stroke-dasharray: var(--len);
+    stroke-dashoffset: calc(
+      var(--len) * (1 - clamp(0, calc((var(--v, 1) - var(--a, 0)) * 8), 1))
+    );
+  }
+
+  .steps {
+    display: flex;
+    gap: 8px;
+  }
+
+  .step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--muted);
+    opacity: calc(0.28 + 0.72 * clamp(0, calc((var(--v, 1) - var(--a, 0)) * 12), 1));
+  }
+
+  .step svg {
+    width: 54px;
+    height: 54px;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--raised);
+  }
+
+  .step path {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .step .latest {
+    stroke: var(--accent);
+  }
+
+  .words {
+    align-self: stretch;
+    width: 100%;
+    max-width: 340px;
+    margin: 0 auto;
+    display: flex;
+    gap: 10px;
+  }
+
+  .word {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 8px 12px 10px;
+    border-radius: 18px;
+    background: var(--raised);
+    box-shadow: var(--card-shadow);
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .word span {
+    display: block;
+    font-size: 1.625rem;
+    line-height: 2;
+    color: var(--ink);
+  }
+
+  .early {
+    --a: 0.3;
+  }
+
+  .late {
+    --a: 0.84;
+  }
+
+  .fade {
+    opacity: clamp(0, calc((var(--v, 1) - var(--a, 0)) * 7), 1);
+    transform: translateY(calc((1 - clamp(0, calc((var(--v, 1) - var(--a, 0)) * 7), 1)) * 14px));
+  }
+
+  .caption {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+</style>

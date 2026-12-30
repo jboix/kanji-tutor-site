@@ -1,0 +1,81 @@
+---
+/**
+ * The head tags a page shares with crawlers and with links pasted elsewhere: the title, the
+ * description, the canonical address, a link to each language, the Open Graph card, and what the
+ * app is as structured data.
+ */
+import { type Locale, localePath, locales, openGraphLocales } from '../i18n/locales.ts';
+import { messages } from '../i18n/messages.ts';
+import { appUrl, links, siteName } from '../lib/site.ts';
+import { absoluteLink } from '../lib/url.ts';
+
+/** Props of the head tags. */
+interface Props {
+  /** The page's language. */
+  locale: Locale;
+  /** The page's full title. */
+  title: string;
+  /** One or two sentences, about 155 characters. */
+  description: string;
+  /** The page's path when it is served at another address than its URL, such as `404.html`. */
+  servedAt?: string;
+}
+
+const { locale, title, description, servedAt } = Astro.props;
+const indexed = servedAt === undefined;
+const canonical = absoluteLink(servedAt ?? localePath(locale), Astro.site);
+const image = absoluteLink('social-preview.png', Astro.site);
+const text = messages[locale];
+
+/** What the app is, for a search engine: free software for learning, in three languages. */
+const application = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: siteName,
+  url: appUrl,
+  description: text.meta.description,
+  applicationCategory: 'EducationalApplication',
+  operatingSystem: 'Any, in a web browser',
+  inLanguage: [...locales],
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  license: 'https://opensource.org/license/mit',
+  sameAs: [links.repository],
+  image,
+};
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{!indexed && <meta name="robots" content="noindex" />}
+{
+  indexed &&
+    locales.map((code) => (
+      <link rel="alternate" hreflang={code} href={absoluteLink(localePath(code), Astro.site)} />
+    ))
+}
+{indexed && <link rel="alternate" hreflang="x-default" href={absoluteLink('', Astro.site)} />}
+<link rel="sitemap" href={absoluteLink('sitemap-index.xml', Astro.site)} />
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f5f0" />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1e1e1e" />
+<meta property="og:site_name" content={siteName} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content={openGraphLocales[locale]} />
+{
+  locales
+    .filter((code) => code !== locale)
+    .map((code) => <meta property="og:locale:alternate" content={openGraphLocales[code]} />)
+}
+<meta property="og:image" content={image} />
+<meta property="og:image:width" content="1280" />
+<meta property="og:image:height" content="640" />
+<meta property="og:image:alt" content={text.meta.imageAlt} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={image} />
+{indexed && <script type="application/ld+json" set:html={JSON.stringify(application)} />}

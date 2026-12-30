@@ -1,0 +1,74 @@
+---
+/**
+ * The page shell: the head tags, the script that sets the theme and the motion mode before the
+ * first paint, the skip link, the header and the footer.
+ */
+import '@fontsource-variable/figtree/wght.css';
+import sansLatin from '@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url';
+import '../styles/fonts.css';
+import '../styles/site.css';
+import Seo from '../components/seo.astro';
+import SiteFooter from '../components/site-footer.astro';
+import SiteHeader from '../components/site-header.astro';
+import type { Locale } from '../i18n/locales.ts';
+import { messages } from '../i18n/messages.ts';
+import { link } from '../lib/url.ts';
+
+/** Props of the shell. */
+interface Props {
+  /** The page's language. */
+  locale: Locale;
+  /** The page's full title. */
+  title: string;
+  /** The page's description. */
+  description: string;
+  /** The page's path when it is served at another address than its URL, such as `404.html`. */
+  servedAt?: string;
+}
+
+const { locale, title, description, servedAt } = Astro.props;
+const text = messages[locale];
+---
+
+<!doctype html>
+<html lang={locale} data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      // Before the first paint: the stored colour scheme, and whether the page may animate.
+      // Storage can be blocked. `js` says a script ran; `motion` says the scroll scenes are on.
+      (() => {
+        const root = document.documentElement;
+        let scheme = 'system';
+        try {
+          scheme = localStorage.getItem('kanji-tutor-site.color-scheme') || 'system';
+        } catch {}
+        const dark =
+          scheme === 'dark' ||
+          (scheme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        root.dataset.scheme = scheme;
+        root.dataset.theme = dark ? 'dark' : 'light';
+        root.classList.add('js');
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('motion');
+      })();
+    </script>
+    <Seo
+      locale={locale}
+      title={title}
+      description={description}
+      {...servedAt === undefined ? {} : { servedAt }}
+    />
+    <link rel="preload" href={sansLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href={link('favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={link('apple-touch-icon.png')} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{text.header.skip}</a>
+    <SiteHeader locale={locale} />
+    <main id="main">
+      <slot />
+    </main>
+    <SiteFooter locale={locale} />
+  </body>
+</html>

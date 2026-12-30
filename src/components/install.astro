@@ -1,0 +1,296 @@
+---
+/**
+ * How to put the app on a home screen. The page holds the steps of every device and browser.
+ * It shows the usual ones for an iPhone until the script reads the visitor's own device, and
+ * the tabs switch by hand.
+ */
+import type { Messages } from '../i18n/en.ts';
+import { defaultVariants, devices, variants } from '../lib/install.ts';
+import { escapeHtml, fill, rich } from '../lib/rich.ts';
+import { appHost, appUrl, siteName } from '../lib/site.ts';
+
+/** Props of the section. */
+interface Props {
+  /** The page's text. */
+  text: Messages;
+}
+
+const { text } = Astro.props;
+const install = text.install;
+
+/** The Share icon of iOS, named for a screen reader. */
+const share = `<svg class="glyph" role="img" aria-label="${escapeHtml(install.shareIcon)}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5M8 7l4-4 4 4M7 11H5.5v9.5h13V11H17"/></svg>`;
+
+/** The three dots of a browser's menu, named for a screen reader. */
+const menu = `<svg class="glyph" role="img" aria-label="${escapeHtml(install.menuIcon)}" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>`;
+
+/** The browser a set of steps names until the script knows the visitor's own. */
+const fallbackBrowser = (variant: string) =>
+  variant === 'computer.chrome' ? install.chromeOrEdge : install.anyBrowser;
+
+/**
+ * A step as HTML. The browser's name is a placeholder the script can fill in.
+ *
+ * @param step - The step's message.
+ * @param variant - The set of steps it belongs to.
+ * @returns Its HTML.
+ */
+const stepHtml = (step: string, variant: string) =>
+  fill(rich(step), {
+    app: appHost,
+    browser: `<span data-browser data-fallback="${escapeHtml(fallbackBrowser(variant))}">${escapeHtml(fallbackBrowser(variant))}</span>`,
+    share,
+    menu,
+  });
+
+const first = defaultVariants.iphone;
+
+/** The usual steps of each device: what the page shows when no script can pick. */
+const usual: readonly string[] = Object.values(defaultVariants);
+---
+
+<section id="install" class="container split install">
+  <div class="stack">
+    <p class="eyebrow">{install.eyebrow}</p>
+    <h2 class="title">{install.title}</h2>
+    <p class="lead">{install.lead}</p>
+    <div class="home" data-scene aria-hidden="true">
+      {
+        [0, 1, 2, 3, 4].map((cell) =>
+          cell === 2 ? (
+            <span class="cell">
+              <span class="app" lang="ja">
+                漢<span />
+              </span>
+              <span class="name">{siteName}</span>
+            </span>
+          ) : (
+            <span class="cell">
+              <span class="icon" />
+              <span class="bar" />
+            </span>
+          ),
+        )
+      }
+    </div>
+  </div>
+  <div
+    class="steps"
+    data-install
+    data-picked={install.picked}
+    data-showing={install.showing}
+    data-tablet={install.tablet}
+    data-chrome-or-edge={install.chromeOrEdge}
+    data-any-browser={install.anyBrowser}
+  >
+    <fieldset class="segments needs-js">
+      <legend class="visually-hidden">{install.group}</legend>
+      {
+        devices.map((device) => (
+          <button
+            type="button"
+            data-device={device}
+            aria-pressed={device === 'iphone' ? 'true' : 'false'}
+          >
+            {install.devices[device]}
+          </button>
+        ))
+      }
+    </fieldset>
+    <p class="picked needs-js" aria-live="polite">
+      <span class="dot" aria-hidden="true"></span>
+      <span data-note>
+        {fill(install.showing, { device: install.devices.iphone, browser: 'Safari' })}
+      </span>
+    </p>
+    {
+      variants.map((variant) => (
+        <div
+          class="variant"
+          data-variant={variant}
+          data-usual={usual.includes(variant) ? '' : undefined}
+          hidden={variant !== first}
+        >
+          <h3 class="variant-title">
+            {install.devices[variant.split('.')[0] as keyof typeof install.devices]}
+          </h3>
+          <ol>
+            {install.steps[variant].map((step, index) => (
+              <li>
+                <span class="number" aria-hidden="true">
+                  {index + 1}
+                </span>
+                <p set:html={stepHtml(step, variant)} />
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))
+    }
+    <a class="button button-primary" href={appUrl}>{fill(install.open, { app: appHost })}</a>
+  </div>
+</section>
+
+<style>
+  .install {
+    padding-block: 56px;
+  }
+
+  /* A row of a home screen, with the app's icon dropping into the middle. */
+  .home {
+    align-self: flex-start;
+    display: flex;
+    gap: 14px;
+    margin-top: 4px;
+    padding: 14px 16px 8px;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sheet);
+    background: var(--low);
+  }
+
+  .cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: 48px;
+  }
+
+  .icon,
+  .app {
+    width: 48px;
+    height: 48px;
+    border-radius: 13px;
+    background: var(--soft);
+  }
+
+  .bar {
+    width: 30px;
+    height: 6px;
+    margin: 4px 0 5px;
+    border-radius: 3px;
+    background: var(--soft);
+  }
+
+  .app {
+    position: relative;
+    display: grid;
+    place-items: center;
+    background: var(--brand);
+    color: var(--on-brand);
+    font-weight: 600;
+    font-size: 30px;
+    line-height: 1;
+  }
+
+  .app span {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    width: 6px;
+    height: 6px;
+    border-radius: 1.5px;
+    background: #b3243a;
+    transform: rotate(-4deg);
+  }
+
+  .name {
+    font-size: 0.625rem;
+    line-height: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  :global(html.motion) .home:not([data-seen]) .app {
+    opacity: 0;
+  }
+
+  .steps {
+    flex: 1 1 320px;
+    max-width: 460px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .picked {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .dot {
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .variant[hidden] {
+    display: none;
+  }
+
+  /* Without the script the usual steps of each device show, each under the device's name. */
+  :global(html:not(.js)) .variant[data-usual] {
+    display: block;
+  }
+
+  .variant-title {
+    margin-bottom: 10px;
+    font-size: 1rem;
+  }
+
+  /* With the script one set shows, under the tab of its device: the title is for a reader. */
+  :global(html.js) .variant-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  ol {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .number {
+    flex: 0 0 auto;
+    display: inline-grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--tonal);
+    color: var(--on-tonal);
+    font-weight: 700;
+  }
+
+  li :global(.glyph) {
+    display: inline;
+    vertical-align: -4px;
+  }
+
+  /* Motion, for a visitor the page may animate for. */
+  :global(html.motion) .home[data-seen] .app {
+    animation: drop 0.7s cubic-bezier(0.2, 1.3, 0.4, 1) 0.3s both;
+  }
+
+  @keyframes drop {
+    from {
+      opacity: 0;
+      transform: translateY(-80px) scale(1.5);
+    }
+  }
+</style>

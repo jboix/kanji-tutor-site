@@ -1,0 +1,142 @@
+---
+/**
+ * The header: the mark, the colour scheme toggle and the one way into the app. It stays at the
+ * top while the page scrolls.
+ */
+import type { Locale } from '../i18n/locales.ts';
+import { localePath } from '../i18n/locales.ts';
+import { messages } from '../i18n/messages.ts';
+import { appUrl, siteName } from '../lib/site.ts';
+import { link } from '../lib/url.ts';
+
+/** Props of the header. */
+interface Props {
+  /** The page's language. */
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const text = messages[locale].header;
+---
+
+<header class="site-header">
+  <div class="container bar">
+    <a class="brand" href={link(localePath(locale))} aria-label={text.home}>
+      <img src={link('favicon.svg')} width="34" height="34" alt="" />
+      <span>{siteName}</span>
+    </a>
+    <div class="actions">
+      <button
+        type="button"
+        class="scheme needs-js"
+        data-scheme-toggle
+        data-label-system={text.scheme.system}
+        data-label-light={text.scheme.light}
+        data-label-dark={text.scheme.dark}
+        aria-label={text.scheme.system}
+      >
+        <svg class="icon icon-system" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"
+          ></circle>
+          <path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"></path>
+        </svg>
+        <svg class="icon icon-light" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"
+          ></circle>
+          <path
+            d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"></path>
+        </svg>
+        <svg class="icon icon-dark" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path
+            d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"></path>
+        </svg>
+      </button>
+      <a class="open" href={appUrl}>{text.open}</a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--bar);
+    backdrop-filter: blur(10px);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-block: 10px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    text-decoration: none;
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 1.0625rem;
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .scheme {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--muted);
+  }
+
+  .scheme:hover {
+    color: var(--ink);
+  }
+
+  .icon {
+    display: none;
+  }
+
+  :global(:root:not([data-scheme])) .icon-system,
+  :global(:root[data-scheme="system"]) .icon-system,
+  :global(:root[data-scheme="light"]) .icon-light,
+  :global(:root[data-scheme="dark"]) .icon-dark {
+    display: block;
+  }
+
+  .open,
+  .open:hover {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--on-fill);
+    box-shadow: var(--fill-shadow);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+</style>

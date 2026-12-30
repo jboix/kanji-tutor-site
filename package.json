@@ -1,0 +1,52 @@
+{
+  "name": "kanji-tutor-site",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The Kanji Tutor website: one page that shows how the app works, in English, French and Spanish, built statically by Astro.",
+  "license": "MIT",
+  "author": "Josep Boix Requesens",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jboix/kanji-tutor-site.git"
+  },
+  "type": "module",
+  "scripts": {
+    "prepare": "husky",
+    "dev": "astro dev",
+    "build": "astro build && bun scripts/check-links.ts && bun scripts/check-meta.ts && bun scripts/check-fonts.ts",
+    "preview": "bun scripts/preview.ts",
+    "fonts": "bun scripts/subset-fonts.ts",
+    "check:a11y": "bun scripts/check-a11y.ts",
+    "lint": "biome ci .",
+    "lint:fix": "biome check --write .",
+    "docs:check": "remark . --quiet --frail --use ./scripts/remark-check-formatted.mjs",
+    "docs:format": "remark . --quiet --output",
+    "typecheck": "astro check && tsc --noEmit -p tsconfig.test.json",
+    "knip": "knip",
+    "test": "bun test",
+    "verify": "bun run lint && bun run docs:check && bun run knip && bun run test && bun run build && bun run check:a11y && bun run typecheck"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "~3.7.8",
+    "@fontsource-variable/figtree": "^5.2.10",
+    "astro": "^7.5.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@biomejs/biome": "^2.6.12",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@fontsource/klee-one": "^5.2.8",
+    "@types/bun": "1.5.0",
+    "@types/subset-font": "^2.3.0",
+    "axe-core": "^4.14.1",
+    "husky": "^9.1.7",
+    "knip": "^6.58.0",
+    "playwright": "1.62.1",
+    "remark-cli": "^12.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-validate-links": "^13.1.0",
+    "subset-font": "^2.10.0",
+    "typescript": "~6.0.3"
+  }
+}

@@ -1,0 +1,137 @@
+---
+/**
+ * The first pinned scene: one sentence fills the screen, and its readings come in as the page
+ * scrolls. Without the script every reading and every caption shows at once.
+ */
+import type { Messages } from '../i18n/en.ts';
+import { rich } from '../lib/rich.ts';
+
+/** Props of the scene. */
+interface Props {
+  /** The page's text. */
+  text: Messages;
+}
+
+const { text } = Astro.props;
+const read = text.read;
+---
+
+<section id="read" class="track" data-scene style="--extra: 1500px">
+  <div class="stage container">
+    <p class="eyebrow">{read.eyebrow}</p>
+    <h2 class="title">{read.title}</h2>
+    <p class="sentence" lang="ja">
+      <ruby class="tok t1">駅<rt>えき</rt></ruby><span class="tok t1">で</span><ruby class="tok t2"
+        >友達<rt>ともだち</rt></ruby
+      ><span class="tok t2">を</span><br /><ruby class="tok t3">待<rt>ま</rt></ruby><span
+        class="tok t3">ちます。</span
+      >
+    </p>
+    <div class="caps">
+      <p class="cap c1">
+        {read.first}{' '}
+        <span class="motion-only">{read.keepScrolling}</span>
+      </p>
+      <p class="cap c2">{read.second}</p>
+      <p class="cap c3" set:html={rich(read.third)} />
+    </div>
+    <div class="progress motion-only" aria-hidden="true"><div></div></div>
+  </div>
+</section>
+
+<style>
+  .stage {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 18px;
+    padding-block: 76px 24px;
+  }
+
+  .sentence {
+    font-size: clamp(3.25rem, 16.4vw, 8rem);
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  .t1 {
+    --t: 0.1;
+  }
+
+  .t2 {
+    --t: 0.3;
+  }
+
+  .t3 {
+    --t: 0.5;
+  }
+
+  /* A word waits at half strength, which still reads at this size (over 3:1 in both themes). */
+  .tok {
+    opacity: calc(0.52 + 0.48 * clamp(0, calc((var(--p, 1) - var(--t, 0)) * 8), 1));
+  }
+
+  .tok rt {
+    font-size: 0.3em;
+    opacity: clamp(0, calc((var(--p, 1) - var(--t, 0)) * 8), 1);
+  }
+
+  .caps {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 520px;
+  }
+
+  .cap {
+    font-size: 1.0625rem;
+    color: var(--muted);
+  }
+
+  .cap :global(strong) {
+    color: var(--ink);
+  }
+
+  .c1 {
+    --a: -1;
+    --b: 0.28;
+  }
+
+  .c2 {
+    --a: 0.28;
+    --b: 0.68;
+  }
+
+  .c3 {
+    --a: 0.68;
+  }
+
+  :global(html.motion) .caps {
+    display: block;
+    position: relative;
+    min-height: 100px;
+  }
+
+  :global(html.motion) .cap {
+    position: absolute;
+    inset: 0 0 auto;
+    opacity: calc(
+      clamp(0, calc((var(--p, 1) - var(--a, 0)) * 14), 1) *
+        clamp(0, calc((var(--b, 2) - var(--p, 1)) * 14), 1)
+    );
+  }
+
+  .progress {
+    height: 3px;
+    border-radius: 2px;
+    background: var(--track);
+    overflow: hidden;
+  }
+
+  .progress div {
+    height: 100%;
+    background: var(--accent);
+    transform-origin: left;
+    transform: scaleX(var(--p, 1));
+  }
+</style>

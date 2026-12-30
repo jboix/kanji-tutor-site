@@ -1,0 +1,525 @@
+---
+/**
+ * "Built with accessibility in mind": what the app does, said plainly, with three switches that
+ * do the same thing to this page, and six small pictures of the rules the app keeps.
+ */
+import type { Messages } from '../i18n/en.ts';
+import { links } from '../lib/site.ts';
+
+/** Props of the section. */
+interface Props {
+  /** The page's text. */
+  text: Messages;
+}
+
+const { text } = Astro.props;
+const a11y = text.accessibility;
+
+/** What each switch sets on the page's root element, in the order of the messages. */
+const settings = ['motion', 'ink', 'targets'];
+---
+
+<section id="accessibility" class="container a11y">
+  <div class="split">
+    <div class="stack">
+      <p class="eyebrow">{a11y.eyebrow}</p>
+      <h2 class="title">
+        {a11y.titleBefore}<span class="ring">{a11y.titleRing}</span>{a11y.titleAfter}
+      </h2>
+      <p class="lead">{a11y.lead}</p>
+      <p class="links">
+        <a class="text-link" href={links.accessibility} rel="noopener">{a11y.notes}</a>
+        <a class="text-link" href={links.barrier} rel="noopener">{a11y.report}</a>
+      </p>
+    </div>
+    <div class="try needs-js">
+      <h3>{a11y.tryTitle}</h3>
+      {
+        a11y.switches.map((item, index) => (
+          <button type="button" role="switch" aria-checked="false" data-switch={settings[index]}>
+            <span class="words">
+              <span class="label">{item.label}</span>
+              <span class="hint">{item.text}</span>
+            </span>
+            <span class="lever" aria-hidden="true">
+              <span class="knob" />
+            </span>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+  <ul class="tiles">
+    <li>
+      <div class="art" aria-hidden="true">
+        <span class="target"><span class="pulse"></span></span>
+        <span class="big">44<small> px</small></span>
+      </div>
+      <h3>{a11y.tiles[0]?.title}</h3>
+      <p>{a11y.tiles[0]?.text}</p>
+    </li>
+    <li>
+      <div class="art" aria-hidden="true">
+        <span class="swatch on-light" lang="ja">字</span>
+        <span class="swatch on-dark" lang="ja">字</span>
+        <span class="big">AA</span>
+      </div>
+      <h3>{a11y.tiles[1]?.title}</h3>
+      <p>{a11y.tiles[1]?.text}</p>
+    </li>
+    <li>
+      <div class="art" aria-hidden="true">
+        <span class="keys"><span class="key"></span><span class="key"></span><span class="key"></span><span class="focus"></span></span>
+      </div>
+      <h3>{a11y.tiles[2]?.title}</h3>
+      <p>{a11y.tiles[2]?.text}</p>
+    </li>
+    <li>
+      <div class="art verdicts" aria-hidden="true">
+        <span class="badge ok">
+          <span class="tick">
+            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24">
+              <path
+                d="M5 12.5l4.5 4.5L19 7.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"></path>
+            </svg>
+          </span>
+          {text.demo.right}
+        </span>
+        <span class="badge miss">
+          <span class="tick">
+            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24">
+              <path
+                d="M6 6l12 12M18 6L6 18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3.2"
+                stroke-linecap="round"></path>
+            </svg>
+          </span>
+          {text.demo.notQuite}
+        </span>
+      </div>
+      <h3>{a11y.tiles[3]?.title}</h3>
+      <p>{a11y.tiles[3]?.text}</p>
+    </li>
+    <li>
+      <div class="art inputs" aria-hidden="true">
+        <span class="input main">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
+            <path d="M3.5 7.5h17v9h-17zM7 11h.01M10.5 11h.01M14 11h.01M17 11h.01M8 14h8"></path>
+          </svg>
+        </span>
+        <span class="input">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
+            <path
+              d="M12 4a2.5 2.5 0 0 1 2.5 2.5v4a2.5 2.5 0 0 1-5 0v-4A2.5 2.5 0 0 1 12 4zM6.5 11a5.5 5.5 0 0 0 11 0M12 16.5V20"
+            ></path>
+          </svg>
+        </span>
+        <span class="input">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
+            <path d="M4 20l1-4.5L16.5 4l3.5 3.5L8.5 19zM14 6.5l3.5 3.5"></path>
+          </svg>
+        </span>
+      </div>
+      <h3>{a11y.tiles[4]?.title}</h3>
+      <p>{a11y.tiles[4]?.text}</p>
+    </li>
+    <li>
+      <div class="art" aria-hidden="true">
+        <span class="bars">{[18, 30, 24, 40].map((height) => <span class="bar" style={`height: ${height}px`} />)}</span>
+        <span class="equals">=</span>
+        <span class="rows"><span class="row head"></span><span class="row"></span><span class="row"></span><span class="row"></span></span>
+      </div>
+      <h3>{a11y.tiles[5]?.title}</h3>
+      <p>{a11y.tiles[5]?.text}</p>
+    </li>
+  </ul>
+</section>
+
+<style>
+  .a11y {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding-block: 64px 56px;
+  }
+
+  .title {
+    line-height: 1.3;
+  }
+
+  /* The word wears the focus ring the section is about. */
+  .ring {
+    padding: 0 6px;
+    margin: 0 -2px;
+    border-radius: 10px;
+    box-shadow: 0 0 0 3px var(--accent);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 20px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .try {
+    flex: 1 1 320px;
+    max-width: 480px;
+    border-radius: var(--radius-sheet);
+    background: var(--raised);
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+  }
+
+  .try h3 {
+    padding: 16px 18px 12px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .try button {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 64px;
+    padding: 12px 18px;
+    border: 0;
+    border-top: 1px solid var(--rule);
+    background: transparent;
+    text-align: start;
+  }
+
+  .try button:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .words {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .label {
+    font-weight: 700;
+  }
+
+  .hint {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+
+  .lever {
+    flex: 0 0 auto;
+    position: relative;
+    width: 52px;
+    height: 32px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--soft);
+  }
+
+  .knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+
+  [aria-checked="true"] .lever {
+    background: var(--segment);
+    border-color: var(--segment);
+  }
+
+  [aria-checked="true"] .knob {
+    left: 23px;
+    background: var(--on-segment);
+  }
+
+  .tiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .tiles li {
+    flex: 1 1 max(150px, 30%);
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-card);
+    background: var(--low);
+  }
+
+  .tiles h3 {
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    font-weight: 700;
+  }
+
+  .tiles p {
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+
+  .art {
+    height: 64px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .big {
+    font-weight: 800;
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+  }
+
+  .big small {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .target {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 2px dashed var(--accent);
+    border-radius: 10px;
+  }
+
+  .pulse {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.35;
+  }
+
+  /* The two themes' own paper and ink, whichever theme the page is in. */
+  .swatch {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 1.5rem;
+  }
+
+  .on-light {
+    background: #f7f5f0;
+    color: #1c1d1f;
+  }
+
+  .on-dark {
+    background: #1e1e1e;
+    color: #e2e2e2;
+  }
+
+  .keys {
+    position: relative;
+    display: flex;
+    gap: 8px;
+  }
+
+  .key {
+    width: 34px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--soft);
+  }
+
+  .focus {
+    position: absolute;
+    left: -4px;
+    top: -4px;
+    width: 42px;
+    height: 36px;
+    border: 2px solid var(--accent);
+    border-radius: 12px;
+  }
+
+  .verdicts {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 10px 2px 3px;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+
+  .tick {
+    display: inline-grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+  }
+
+  .badge.ok {
+    background: var(--ok-surface);
+    color: var(--ok-ink);
+  }
+
+  .ok .tick {
+    background: var(--ok);
+    color: var(--on-ok);
+  }
+
+  .badge.miss {
+    background: var(--miss-surface);
+    color: var(--miss-ink);
+  }
+
+  .miss .tick {
+    background: var(--miss);
+    color: var(--on-miss);
+  }
+
+  .inputs {
+    gap: 8px;
+  }
+
+  .input {
+    display: inline-grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--soft);
+    color: var(--muted);
+  }
+
+  .input.main {
+    background: var(--segment);
+    color: var(--on-segment);
+  }
+
+  .inputs path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 40px;
+  }
+
+  .bar {
+    width: 8px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+
+  .equals {
+    font-weight: 800;
+    font-size: 1.25rem;
+    color: var(--muted);
+  }
+
+  .rows {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .row {
+    width: 44px;
+    height: 5px;
+    border-radius: 2px;
+    background: var(--dot);
+  }
+
+  .row.head {
+    background: var(--border);
+  }
+
+  /* Motion, for a visitor the page may animate for. */
+  :global(html.motion) .lever {
+    transition: background 0.2s ease;
+  }
+
+  :global(html.motion) .knob {
+    transition: left 0.2s ease;
+  }
+
+  :global(html.motion) .pulse {
+    animation: tap 1.8s ease-out infinite;
+  }
+
+  :global(html.motion) .focus {
+    animation: hop 3.6s ease-in-out infinite;
+  }
+
+  @keyframes tap {
+    from {
+      opacity: 0.6;
+      transform: scale(0.3);
+    }
+
+    to {
+      opacity: 0;
+      transform: scale(1.25);
+    }
+  }
+
+  @keyframes hop {
+    0%,
+    28% {
+      transform: translateX(0);
+    }
+
+    34%,
+    62% {
+      transform: translateX(42px);
+    }
+
+    68%,
+    94% {
+      transform: translateX(84px);
+    }
+
+    100% {
+      transform: translateX(0);
+    }
+  }
+</style>

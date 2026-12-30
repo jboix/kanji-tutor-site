@@ -1,0 +1,191 @@
+---
+/**
+ * The end of the demo: which of the three words the visitor read right, which to look at
+ * again, and a way to start over. The script fills it in after the last sentence.
+ */
+import type { Messages } from '../i18n/en.ts';
+import { fill } from '../lib/rich.ts';
+import { demoSentences } from '../lib/sentences.ts';
+import { appUrl } from '../lib/site.ts';
+
+/** Props of the review. */
+interface Props {
+  /** The page's text. */
+  text: Messages;
+}
+
+const { text } = Astro.props;
+const demo = text.demo;
+---
+
+<div class="review" data-review hidden>
+  <h3 class="heading" data-review-title tabindex="-1">{demo.reviewTitle}</h3>
+  <div class="counts">
+    <p class="count">
+      {demo.reviewRight}
+      <strong data-review-right>0</strong>
+    </p>
+    <p class="count">
+      {demo.reviewAgain}
+      <strong data-review-again>0</strong>
+    </p>
+  </div>
+  <ul class="rows">
+    {
+      demoSentences.map((sentence, index) => (
+        <li class="row" data-review-item={index}>
+          <span class="mark ok" data-when="right">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24">
+              <path
+                d="M5 12.5l4.5 4.5L19 7.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+          <span class="mark miss" data-when="wrong" hidden>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24">
+              <path
+                d="M6 6l12 12M18 6L6 18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+            </svg>
+          </span>
+          <div class="what">
+            <p class="word" lang="ja">
+              {sentence.tokens[sentence.target]?.text}
+              <span class="reading">{sentence.answer}</span>
+            </p>
+            <p class="verdict" data-when="right">
+              {demo.right}
+            </p>
+            <p
+              class="verdict"
+              data-when="wrong"
+              hidden
+              set:html={`${demo.notQuite} · ${fill(demo.reviewPicked, {
+                picked: '<span lang="ja" class="ja" data-review-picked></span>',
+              })}`}
+            />
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+  <div class="ends">
+    <button type="button" class="button button-primary" data-again>{demo.again}</button>
+    <a class="button button-quiet" href={appUrl}>{text.closing.open}</a>
+  </div>
+</div>
+
+<style>
+  .review {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .review[hidden],
+  .mark[hidden] {
+    display: none;
+  }
+
+  .heading {
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .counts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .count {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 16px;
+    border-radius: 20px;
+    background: var(--raised);
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .count strong {
+    font-size: 1.75rem;
+    line-height: 1.1;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .rows {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 2px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .mark {
+    flex: 0 0 auto;
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+  }
+
+  .ok {
+    background: var(--ok);
+    color: var(--on-ok);
+  }
+
+  .miss {
+    background: var(--miss);
+    color: var(--on-miss);
+  }
+
+  .word {
+    font-size: 1.375rem;
+    line-height: 1.3;
+  }
+
+  .reading {
+    margin-left: 6px;
+    font-size: 1rem;
+    color: var(--muted);
+  }
+
+  .verdict {
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .ends {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 4px;
+  }
+
+  .ends .button {
+    flex: 1 1 auto;
+    min-height: 52px;
+  }
+
+  /* Motion, for a visitor the page may animate for. */
+  :global(html.motion) .review {
+    animation: rise 0.3s ease both;
+  }
+</style>

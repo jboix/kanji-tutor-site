@@ -1,0 +1,331 @@
+---
+/**
+ * The tutor: what it does with what you bring it. Three jobs, each with the app's own screen on
+ * a phone (a scanned handout, a photographed sign, a sentence you wrote), then a sample
+ * conversation in the app's own sheet. The conversation plays once when its window comes into
+ * view; the window scrolls by hand, and a button plays it again. Questions are the learner's,
+ * so they carry no furigana.
+ */
+import composeDark from '../assets/screens/compose-dark.png';
+import composeLight from '../assets/screens/compose-light.png';
+import scanDark from '../assets/screens/scan-dark.png';
+import scanLight from '../assets/screens/scan-light.png';
+import wildDark from '../assets/screens/wild-dark.png';
+import wildLight from '../assets/screens/wild-light.png';
+import type { Messages } from '../i18n/en.ts';
+import { rich } from '../lib/rich.ts';
+import Phone from './phone.astro';
+import ScanView from './scan-view.astro';
+import Shot from './shot.astro';
+
+/** Props of the section. */
+interface Props {
+  /** The page's text. */
+  text: Messages;
+}
+
+const { text } = Astro.props;
+const tutor = text.tutor;
+
+/**
+ * The screenshots, in the order of the jobs in the messages. The first is the lesson a handout
+ * became, so a camera reads the handout over it first.
+ */
+const shots = [
+  { light: scanLight, dark: scanDark, scanning: true },
+  { light: wildLight, dark: wildDark, scanning: false },
+  { light: composeLight, dark: composeDark, scanning: false },
+];
+---
+
+<section id="tutor" class="container tutor">
+  <div class="intro" data-scene>
+    <div class="heading">
+      <span class="stamp" lang="ja" aria-hidden="true">解</span>
+      <h2 class="title">{tutor.title}</h2>
+    </div>
+    <p class="lead">{tutor.lead}</p>
+    <p class="key-note" set:html={rich(tutor.keyNote)} />
+  </div>
+  <ul class="jobs" aria-label={tutor.jobsLabel}>
+    {
+      tutor.jobs.map((job, index) => (
+        <li class="job" data-scene>
+          <div class="words">
+            <p class="name">{job.name}</p>
+            <h3>{job.title}</h3>
+            <p class="what">{job.text}</p>
+          </div>
+          <div class="peek">
+            <Phone>
+              <Shot
+                light={shots[index]?.light ?? scanLight}
+                dark={shots[index]?.dark ?? scanDark}
+                alt={job.alt}
+                sizes="240px"
+              />
+              {shots[index]?.scanning && <ScanView />}
+            </Phone>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+  <div class="split ask">
+    <div class="stack">
+      <h3 class="title ask-title">{tutor.askTitle}</h3>
+      <p class="lead">{tutor.askLead}</p>
+    </div>
+      <div class="sheet" data-chat>
+        <div class="sheet-head">
+          <span class="seal" lang="ja" aria-hidden="true">解</span>
+          <p>
+            <strong>{tutor.sheetTitle}</strong>{' '}
+            <span class="about" set:html={rich(tutor.sheetAbout)} />
+          </p>
+          <button type="button" class="replay needs-js motion-only" data-replay>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24">
+              <path
+                d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"></path>
+            </svg>
+            {tutor.replay}
+          </button>
+        </div>
+        <div class="window" data-window data-label={tutor.chatLabel}>
+          <div class="thread">
+            {
+              tutor.chat.map((message, index) =>
+                index % 2 === 0 ? (
+                  <p class="msg question" style={`--i: ${index + 1}`} set:html={rich(message)} />
+                ) : (
+                  <div class="msg ai-block" style={`--i: ${index + 1}`}>
+                    <span class="seal" lang="ja" aria-hidden="true">
+                      解
+                    </span>
+                    <div class="ai-body">
+                      <p class="ai-label">{tutor.label}</p>
+                      <p class="ai-text" set:html={rich(message)} />
+                    </div>
+                  </div>
+                ),
+              )
+            }
+          </div>
+        </div>
+      </div>
+  </div>
+</section>
+
+<style>
+  .tutor {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+    padding-block: 72px 56px;
+  }
+
+  .intro {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 720px;
+  }
+
+  .heading {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  /* The seal lands as the section scrolls in: larger and turned, then in place. */
+  .stamp {
+    --t: clamp(0, calc((var(--v, 1) - 0.3) * 4), 1);
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 13px;
+    background: var(--seal);
+    color: var(--on-seal);
+    font-weight: 600;
+    font-size: 40px;
+    line-height: 1;
+    box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.18);
+    opacity: clamp(0, calc((var(--v, 1) - 0.3) * 6), 1);
+    transform: scale(calc(1 + (1 - var(--t)) * 1.6)) rotate(calc(-4deg - (1 - var(--t)) * 18deg));
+  }
+
+  .key-note {
+    padding: 14px 16px;
+    border-radius: 20px;
+    background: var(--soft);
+    font-size: 0.9375rem;
+  }
+
+  /* The three jobs: one under the other on a phone, side by side on a wide screen. */
+  .jobs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 16px;
+  }
+
+  .job {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding: 22px;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sheet);
+    background: var(--low);
+    overflow: hidden;
+  }
+
+  .words {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .name {
+    padding: 3px 12px;
+    border-radius: 999px;
+    background: var(--tonal);
+    color: var(--on-tonal);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .job h3 {
+    font-size: 1.5rem;
+    line-height: 1.15;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  .what {
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+
+  /* The whole phone, so nothing of the screen is hidden. It rises as the card comes into view. */
+  .peek {
+    --phone-width: min(230px, 100%);
+    --rise: clamp(0, calc((var(--v, 1) - 0.1) * 2.6), 1);
+    display: flex;
+    justify-content: center;
+    padding-block: 6px 10px;
+    transform: translateY(calc((1 - var(--rise)) * 70px));
+  }
+
+  .ask {
+    align-items: center;
+    padding-top: 20px;
+  }
+
+  .ask-title {
+    font-size: clamp(1.6rem, 1rem + 2.6vw, 2.6rem);
+  }
+
+  .sheet {
+    flex: 1 1 320px;
+    max-width: 480px;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sheet);
+    background: var(--low);
+    overflow: hidden;
+  }
+
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 2px 6px 2px 14px;
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.875rem;
+  }
+
+  .sheet-head p {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .about {
+    color: var(--muted);
+  }
+
+  .replay {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 0.875rem;
+  }
+
+  .window {
+    padding: 0 12px;
+  }
+
+  /* While the page animates, the conversation lives in a window of fixed height that scrolls. */
+  :global(html.motion) .window {
+    height: 380px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    mask-image: linear-gradient(to bottom, transparent, #000 28px);
+  }
+
+  .thread {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 12px 0;
+  }
+
+  :global(html.motion) .thread {
+    padding-top: 28px;
+  }
+
+  /* The script counts the messages shown so far as --n on the sheet; without it, all show. */
+  .msg {
+    --on: clamp(0, calc(var(--n, 99) - var(--i) + 1), 1);
+    opacity: var(--on);
+    transform: translateY(calc((1 - var(--on)) * 18px));
+  }
+
+  .question {
+    align-self: flex-end;
+    max-width: 82%;
+    padding: 10px 14px;
+    border-radius: 22px 6px 22px 22px;
+    background: var(--tonal);
+    color: var(--on-tonal);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .thread :global(rt) {
+    font-size: 0.56em;
+  }
+
+  /* Motion, for a visitor the page may animate for. */
+  :global(html.motion) .msg {
+    transition:
+      opacity 0.4s ease,
+      transform 0.4s ease;
+  }
+</style>
